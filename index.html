@@ -1,0 +1,322 @@
+
+<!DOCTYPE html>
+<html lang="en" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Login App</title>
+    <style>
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #e6f0ff;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: #d1e1f8;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        h2 {
+            margin-bottom: 30px;
+            color: #1a53ff;
+            font-size: 2.2em;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: right;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #a6c0ff;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 16px;
+            background-color: #f0f6ff;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: bold;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background-color: #1a53ff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: #0033cc;
+        }
+
+        .message {
+            margin-top: 20px;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .section {
+            display: none;
+        }
+
+        /* Home Page Styles */
+        #home-section {
+            background-color: #d1e1f8;
+            color: #1a53ff;
+            padding: 60px 30px;
+            border-radius: 12px;
+            position: relative;
+        }
+
+        #welcome-message {
+            font-size: 2em;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        /* Context Menu Styles */
+        .header {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+        }
+
+        #toggleBtn {
+            background-color: transparent;
+            color: #1a53ff;
+            border: none;
+            cursor: pointer;
+            font-size: 30px;
+            font-weight: bold;
+            padding: 0;
+            width: auto;
+        }
+
+        #toggleBtn:hover {
+            color: #0033cc;
+            background-color: transparent;
+        }
+
+        #contextMenu {
+            display: none;
+            position: absolute;
+            top: 40px;
+            right: 0;
+            background-color: #f9f9f9;
+            min-width: 160px;
+            box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+            z-index: 10;
+            border-radius: 8px;
+            padding: 10px;
+        }
+        
+        #logoutButton {
+            width: 100%;
+            background-color: #dc3545;
+            padding: 10px;
+            font-size: 16px;
+        }
+        
+        #logoutButton:hover {
+            background-color: #c82333;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+        <div id="signup-section" class="section">
+            <h2>Sign Up</h2>
+            <form id="signup-form">
+                <div class="input-group">
+                    <label for="signup-name">Name</label>
+                    <input type="text" id="signup-name" required>
+                </div>
+                <div class="input-group">
+                    <label for="signup-email">Email</label>
+                    <input type="email" id="signup-email" required>
+                </div>
+                <div class="input-group">
+                    <label for="signup-password">Password</label>
+                    <input type="password" id="signup-password" required>
+                </div>
+                <button type="submit">Sign Up</button>
+            </form>
+            <p id="signup-message" class="message"></p>
+            <p style="margin-top: 20px;">You have an account? <a href="#" id="show-login">Login</a></p>
+        </div>
+
+        <div id="login-section" class="section">
+            <h2>Login</h2>
+            <form id="login-form">
+                <div class="input-group">
+                    <label for="login-email">Email</label>
+                    <input type="email" id="login-email" required>
+                </div>
+                <div class="input-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" required>
+                </div>
+                <button type="submit">Login</button>
+            </form>
+            <p id="login-message" class="message"></p>
+            <p style="margin-top: 20px;">Don't have an account? <a href="#" id="show-signup">Sign Up</a></p>
+        </div>
+
+        <div id="home-section" class="section">
+            <div class="header">
+                <button id="toggleBtn">☰</button>
+                <div id="contextMenu">
+                    <button id="logoutButton">Logout</button>
+                </div>
+            </div>
+            <h2 id="welcome-message"></h2>
+        </div>
+    </div>
+
+    <script>
+        // Function to show/hide sections
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(section => {
+                section.style.display = 'none';
+            });
+            document.getElementById(sectionId).style.display = 'block';
+        }
+
+        // Check if user is logged in on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            const currentUser = localStorage.getItem('currentUser');
+            if (currentUser) {
+                showSection('home-section');
+                document.getElementById('welcome-message').innerText = `Welcome ${currentUser}`;
+            } else {
+                showSection('signup-section');
+            }
+        });
+
+        // ---
+        // Handling Signup
+        // ---
+        document.getElementById('signup-form').addEventListener('submit', function(event) {
+            event.preventDefault();
+            const name = document.getElementById('signup-name').value;
+            const email = document.getElementById('signup-email').value;
+            const password = document.getElementById('signup-password').value;
+            const messageDiv = document.getElementById('signup-message');
+
+            let users = JSON.parse(localStorage.getItem('users')) || [];
+
+            if (!name || !email || !password) {
+                messageDiv.innerText = 'All inputs are required.';
+                messageDiv.style.color = 'red';
+                return;
+            }
+
+            const emailExists = users.some(user => user.email === email);
+            if (emailExists) {
+                messageDiv.innerText = 'Email already exists.';
+                messageDiv.style.color = 'red';
+                return;
+            }
+
+            const newUser = { name, email, password };
+            users.push(newUser);
+            localStorage.setItem('users', JSON.stringify(users));
+            messageDiv.innerText = 'Success! You can now log in.';
+            messageDiv.style.color = 'green';
+            this.reset();
+        });
+
+        // ---
+        // Handling Login
+        // ---
+        document.getElementById('login-form').addEventListener('submit', function(event) {
+            event.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            const messageDiv = document.getElementById('login-message');
+
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            const user = users.find(u => u.email === email && u.password === password);
+
+            if (user) {
+                localStorage.setItem('currentUser', user.name);
+                showSection('home-section');
+                document.getElementById('welcome-message').innerText = `Welcome ${user.name}`;
+            } else {
+                messageDiv.innerText = 'Invalid email or password.';
+                messageDiv.style.color = 'red';
+            }
+        });
+
+        // ---
+        // Handling Logout (via context menu)
+        // ---
+        const toggleBtn = document.getElementById('toggleBtn');
+        const contextMenu = document.getElementById('contextMenu');
+        const logoutBtn = document.getElementById('logoutButton');
+
+        if (toggleBtn) {
+            toggleBtn.addEventListener('click', function(event) {
+                event.stopPropagation();
+                contextMenu.style.display = contextMenu.style.display === 'block' ? 'none' : 'block';
+            });
+        }
+
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', function() {
+                localStorage.removeItem('currentUser');
+                alert('You have been logged out.');
+                showSection('login-section');
+                contextMenu.style.display = 'none';
+            });
+        }
+
+        document.addEventListener('click', function(event) {
+            if (contextMenu.style.display === 'block' && !contextMenu.contains(event.target) && event.target !== toggleBtn) {
+                contextMenu.style.display = 'none';
+            }
+        });
+
+        // ---
+        // Navigation Links
+        // ---
+        document.getElementById('show-login').addEventListener('click', function(event) {
+            event.preventDefault();
+            showSection('login-section');
+            document.getElementById('signup-message').innerText = '';
+        });
+
+        document.getElementById('show-signup').addEventListener('click', function(event) {
+            event.preventDefault();
+            showSection('signup-section');
+            document.getElementById('login-message').innerText = '';
+        });
+    </script>
+</body>
+</html>
